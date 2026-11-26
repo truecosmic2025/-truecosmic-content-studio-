@@ -63,6 +63,8 @@ function logPost(entry) {
 }
 
 app.use(express.json({ limit: '10mb' }));
+// Never serve dot-folders (.seed, .data, .git) from the app directory
+app.use((req, res, next) => (/(^|\/)\./.test(req.path) ? res.status(404).end() : next()));
 app.use(express.static(__dirname));
 
 // ── LOGIN ────────────────────────────────────────────────────────────────────
@@ -499,6 +501,156 @@ app.post('/api/automation/medium-generate', requireAutomationKey, async (req, re
     if (err.name === 'TimeoutError') return res.status(504).json({ error: 'Article took too long to load. Try again.' });
     res.status(500).json({ error: 'Generation failed: ' + err.message });
   }
+});
+
+// ── REDDIT ANSWERS (shared queue for u/Mystic_Michael and the team account) ──
+// Persisted to a JSON file so ticks survive restarts and deploys. On Railway,
+// mount a volume and set DATA_DIR to its path (e.g. /data). Without one the
+// file lives in ./.data, which is reset on every deploy.
+const fs = require('fs');
+const REDDIT_DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '.data');
+const REDDIT_FILE = path.join(REDDIT_DATA_DIR, 'reddit.json');
+const REDDIT_SEED = path.join(__dirname, '.seed', 'reddit-seed.json');
+const REDDIT_ACCOUNTS = ['michael', 'team'];
+const REDDIT_DAY_MS = 24 * 60 * 60 * 1000;
+
+let reddit = { drafts: [], settings: { warmupStart: null, teamAccountName: '' }, seededVersion: 0 };
+
+function redditSave() {
+  try {
+    fs.mkdirSync(REDDIT_DATA_DIR, { recursive: true });
+    const tmp = REDDIT_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(reddit));
+    fs.renameSync(tmp, REDDIT_FILE);
+  } catch (e) {
+    console.error('reddit save failed:', e.message);
+  }
+}
+
+function redditLoad() {
+  try {
+    if (fs.existsSync(REDDIT_FILE)) {
+      const data = JSON.parse(fs.readFileSync(REDDIT_FILE, 'utf8'));
+      reddit = { ...reddit, ...data, settings: { ...reddit.settings, ...(data.settings || {}) } };
+    }
+  } catch (e) {
+    console.error('reddit load failed:', e.message);
+  }
+  // Seed once per seed version; never overwrites ticks already recorded
+  try {
+    const seed = JSON.parse(fs.readFileSync(REDDIT_SEED, 'utf8'));
+    if ((reddit.seededVersion || 0) < seed.version) {
+      const have = new Set(reddit.drafts.map(d => d.id));
+      seed.drafts.forEach(d => { if (!have.has(d.id)) reddit.drafts.push({ createdAt: new Date().toISOString(), ...d }); });
+      reddit.seededVersion = seed.version;
+      redditSave();
+    }
+  } catch (e) {
+    console.error('reddit seed failed:', e.message);
+  }
+  console.log(`Reddit queue: ${reddit.drafts.length} drafts, data dir ${REDDIT_DATA_DIR}`);
+}
+redditLoad();
+
+function redditThreadKey(subreddit, title) {
+  const t = String(title || '').toLowerCase().replace(/\(title cut off\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return String(subreddit || '').toLowerCase().replace(/^r\//, '') + ':' + t;
+}
+
+// Warm-up stage for the team account, from the start date the admin sets
+function redditStage(now = Date.now()) {
+  const start = reddit.settings.warmupStart ? Date.parse(reddit.settings.warmupStart) : NaN;
+  if (isNaN(start)) return { stage: 0, label: 'Warm-up not started', week: 0, maxPerDay: 0, linksAllowed: false };
+  const week = Math.floor(Math.max(0, now - start) / (7 * REDDIT_DAY_MS)) + 1;
+  if (week <= 2) return { stage: 1, label: `Warm-up week ${week} of 2: build karma, no TrueCosmic answers`, week, maxPerDay: 0, linksAllowed: false };
+  if (week <= 4) return { stage: 2, label: `Week ${week}: 1 to 2 answers a day, no links`, week, maxPerDay: 2, linksAllowed: false };
+  return { stage: 3, label: `Week ${week}: full daily answers, links only now and then`, week, maxPerDay: 5, linksAllowed: true };
+}
+
+function redditView(d) {
+  // A thread one account has answered is closed to the other
+  const other = reddit.drafts.find(o => o.threadKey === d.threadKey && o.account !== d.account && o.postedBy);
+  return { ...d, takenBy: other ? other.account : null };
+}
+
+app.get('/api/reddit', requireAuth, (req, res) => {
+  const stage = redditStage();
+  const todayStart = new Date(); todayStart.setUTCHours(0, 0, 0, 0);
+  const teamPostedToday = reddit.drafts.filter(d => d.account === 'team' && d.postedBy && Date.parse(d.postedAt) >= todayStart.getTime()).length;
+  const drafts = [...reddit.drafts]
+    .sort((a, b) => (b.draftDate || '').localeCompare(a.draftDate || '') || (a.createdAt || '').localeCompare(b.createdAt || ''))
+    .map(redditView);
+  res.json({ drafts, settings: reddit.settings, stage, teamPostedToday, isAdmin: isAdmin(req.username), username: req.username });
+});
+
+app.post('/api/reddit/:id/posted', requireAuth, (req, res) => {
+  const d = reddit.drafts.find(x => x.id === req.params.id);
+  if (!d) return res.status(404).json({ error: 'Draft not found.' });
+  const posted = !!(req.body && req.body.posted);
+  if (posted) {
+    const v = redditView(d);
+    if (v.takenBy) return res.status(409).json({ error: `This thread has already been answered from ${v.takenBy === 'michael' ? "Michael's account" : 'the team account'}.` });
+    d.postedBy = req.username; d.postedAt = new Date().toISOString();
+  } else {
+    delete d.postedBy; delete d.postedAt;
+  }
+  redditSave();
+  res.json({ ok: true, draft: redditView(d) });
+});
+
+app.put('/api/reddit/settings', requireAuth, requireAdmin, (req, res) => {
+  const { warmupStart, teamAccountName } = req.body || {};
+  if (warmupStart !== undefined) {
+    if (warmupStart && isNaN(Date.parse(warmupStart))) return res.status(400).json({ error: 'Invalid date.' });
+    reddit.settings.warmupStart = warmupStart || null;
+  }
+  if (teamAccountName !== undefined) reddit.settings.teamAccountName = String(teamAccountName).slice(0, 40);
+  redditSave();
+  res.json({ ok: true, settings: reddit.settings, stage: redditStage() });
+});
+
+app.delete('/api/reddit/:id', requireAuth, requireAdmin, (req, res) => {
+  const before = reddit.drafts.length;
+  reddit.drafts = reddit.drafts.filter(d => d.id !== req.params.id);
+  if (reddit.drafts.length === before) return res.status(404).json({ error: 'Draft not found.' });
+  redditSave();
+  res.json({ ok: true });
+});
+
+// Headless: the daily drafts run sends new drafts here.
+// Body: { drafts: [{ account: 'michael'|'team', subreddit, title, threadUrl, answer, age?, link?, flag?, searchQuery?, draftDate? }] }
+app.post('/api/automation/reddit-drafts', requireAutomationKey, (req, res) => {
+  const list = Array.isArray(req.body && req.body.drafts) ? req.body.drafts : null;
+  if (!list || !list.length) return res.status(400).json({ error: 'Send { drafts: [...] }.' });
+  if (list.length > 50) return res.status(400).json({ error: 'At most 50 drafts per call.' });
+  const added = [], updated = [], errors = [];
+  list.forEach((d, i) => {
+    const account = d && REDDIT_ACCOUNTS.includes(d.account) ? d.account : null;
+    if (!account || !d.subreddit || !d.title || !d.answer || !d.threadUrl || !String(d.threadUrl).startsWith('http')) {
+      errors.push({ index: i, error: 'Needs account (michael|team), subreddit, title, threadUrl, answer.' });
+      return;
+    }
+    const sub = String(d.subreddit).replace(/^r\//i, '').slice(0, 60);
+    const threadKey = redditThreadKey(sub, d.title);
+    const id = (account === 'michael' ? 'm-' : 't-') + crypto.createHash('sha1').update(threadKey).digest('hex').slice(0, 10);
+    const rec = {
+      id, account, subreddit: sub, title: String(d.title).slice(0, 300), threadUrl: String(d.threadUrl),
+      searchQuery: String(d.searchQuery || d.title).slice(0, 200), age: d.age ? String(d.age).slice(0, 80) : '',
+      answer: String(d.answer).slice(0, 10000), link: d.link ? String(d.link).slice(0, 300) : null,
+      flag: d.flag ? String(d.flag).slice(0, 400) : null,
+      draftDate: /^\d{4}-\d{2}-\d{2}$/.test(d.draftDate || '') ? d.draftDate : new Date().toISOString().slice(0, 10),
+      threadKey,
+    };
+    const existing = reddit.drafts.find(x => x.id === id);
+    if (existing) {
+      if (existing.postedBy) { errors.push({ index: i, error: 'Already posted; not changed.', id }); return; }
+      Object.assign(existing, rec); updated.push(id);
+    } else {
+      reddit.drafts.push({ createdAt: new Date().toISOString(), ...rec }); added.push(id);
+    }
+  });
+  redditSave();
+  res.json({ ok: true, added, updated, errors });
 });
 
 // ── FALLBACK ──────────────────────────────────────────────────────────────────

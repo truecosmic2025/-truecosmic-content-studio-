@@ -227,6 +227,61 @@ select option{background:#1a1712;}
 .admin-post-actions{display:flex;gap:6px;}
 .admin-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:8px;color:var(--text3);}
 .admin-loading{display:flex;align-items:center;justify-content:center;height:200px;gap:10px;color:var(--text3);font-size:13px;}
+
+/* ── REDDIT ANSWERS ────────────────────────────────────────────── */
+:root{--reddit:#ff6a33;--reddit-dim:rgba(255,106,51,0.13);}
+.nav-item.active.reddit-nav{background:var(--reddit-dim);color:var(--reddit);}
+.rd-body{padding:20px 28px 60px;overflow-y:auto;flex:1;max-width:900px;width:100%;}
+.rd-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;}
+.rd-seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:3px;gap:3px;}
+.rd-seg button{background:none;border:none;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 14px;border-radius:7px;cursor:pointer;min-height:36px;}
+.rd-seg button.on{background:var(--reddit-dim);color:var(--reddit);font-weight:500;}
+.rd-progress{display:flex;align-items:center;gap:10px;flex:1 1 220px;}
+.rd-track{flex:1;height:8px;background:var(--surface3);border-radius:99px;overflow:hidden;}
+.rd-fill{height:100%;width:0;background:var(--reddit);transition:width .3s;}
+.rd-count{font-size:13px;color:var(--text2);white-space:nowrap;}
+.rd-stage{background:var(--surface);border:1px solid var(--border2);border-left:3px solid var(--reddit);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.rd-stage h3{font-family:'DM Serif Display',serif;font-size:17px;font-weight:400;color:var(--text);margin-bottom:4px;}
+.rd-stage p{font-size:13px;color:var(--text2);}
+.rd-stage .rd-admin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text3);}
+.rd-stage input{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:6px 9px;color-scheme:dark;}
+.rd-join{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px 16px;margin-bottom:16px;}
+.rd-join summary{cursor:pointer;font-size:14px;color:var(--text);padding:10px 0;}
+.rd-join ul{list-style:none;padding:0 0 12px;}
+.rd-join li{padding:7px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text2);}
+.rd-join li a{color:var(--reddit);text-decoration:none;font-weight:500;}
+.rd-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;animation:fadeUp .2s ease;}
+.rd-card.done{opacity:.55;}
+.rd-top{display:flex;gap:12px;}
+.rd-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--reddit);color:#1a0d06;font-weight:500;display:grid;place-items:center;font-size:13px;}
+.rd-card.done .rd-num{background:var(--surface3);color:var(--text2);}
+.rd-meta{font-size:12px;color:var(--text3);}
+.rd-title{font-family:'DM Serif Display',serif;font-size:17px;color:var(--text);line-height:1.3;margin:2px 0 6px;}
+.rd-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.rd-tag{font-size:11px;padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.rd-tag.warn{background:var(--error-bg);color:var(--error);}
+.rd-tag.ok{background:var(--success-bg);color:var(--success);}
+.rd-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center;}
+.rd-actions .btn{min-height:40px;text-decoration:none;}
+.btn-reddit{background:var(--reddit);color:#1a0d06;font-weight:500;}
+.rd-done{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);min-height:40px;padding:0 6px;cursor:pointer;}
+.rd-done input{width:20px;height:20px;accent-color:var(--reddit);}
+.rd-flag{background:var(--error-bg);color:var(--error);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px;}
+.rd-card details summary{cursor:pointer;font-size:13px;color:var(--text2);padding:6px 0;}
+.rd-ans{white-space:pre-wrap;font-size:14px;line-height:1.7;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:4px;}
+.rd-empty{color:var(--text3);font-size:14px;padding:30px 0;text-align:center;}
+.rd-locked{font-size:13px;color:var(--text3);margin-top:8px;}
+@media (max-width:760px){
+  .app{flex-direction:column;}
+  .sidebar{position:static;width:100%;min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;border-bottom:1px solid var(--border);}
+  .sidebar .logo{border-bottom:none;padding:12px 14px;}
+  .sidebar .nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;flex:1 1 100%;}
+  .sidebar .nav-section,.sidebar-stats{display:none;}
+  .sidebar .nav-item{width:auto;}
+  .main{margin-left:0;}
+  .topbar{flex-wrap:wrap;padding:14px 16px;}
+  .rd-body{padding:14px 14px 50px;}
+}
 </style>
 </head>
 <body>
@@ -247,6 +302,10 @@ select option{background:#1a1712;}
     <button class="nav-item" id="mediumNavBtn" onclick="showView('medium',this)">
       <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z"/></svg>
       Medium Generator
+    </button>
+    <button class="nav-item" id="redditNavBtn" onclick="showView('reddit',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+      Reddit Answers
     </button>
     <div class="nav-section">Team</div>
     <button class="nav-item" onclick="showView('voices',this)">
@@ -615,6 +674,42 @@ select option{background:#1a1712;}
     </div>
   </div>
 
+  <!-- ═══ REDDIT ANSWERS VIEW ═══ -->
+  <div class="view" id="view-reddit">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Reddit Answers</div>
+        <div class="page-sub">Open the thread, copy the answer, tick it when it's posted</div>
+      </div>
+      <button class="btn btn-ghost" onclick="loadReddit()">Refresh</button>
+    </div>
+    <div class="rd-body">
+      <div class="rd-controls">
+        <div class="rd-seg" role="group" aria-label="Account">
+          <button id="rdAccMichael" onclick="setRdAccount('michael')">u/Mystic_Michael</button>
+          <button id="rdAccTeam" onclick="setRdAccount('team')">Team account</button>
+        </div>
+        <div class="rd-seg" role="group" aria-label="Show">
+          <button id="rdShowTodo" onclick="setRdShow('todo')">To post</button>
+          <button id="rdShowDone" onclick="setRdShow('done')">Posted</button>
+          <button id="rdShowAll" onclick="setRdShow('all')">All</button>
+        </div>
+        <div class="rd-progress"><div class="rd-track"><div class="rd-fill" id="rdFill"></div></div><span class="rd-count" id="rdCount"></span></div>
+      </div>
+      <div id="rdStage"></div>
+      <details class="rd-join" id="rdJoin">
+        <summary>Subreddits to join first</summary>
+        <ul>
+          <li><a href="https://www.reddit.com/r/lawofassumption/" target="_blank" rel="noopener">r/lawofassumption</a>: where most of our threads come from. Read the sidebar rules, including what they say about links.</li>
+          <li><a href="https://www.reddit.com/r/NevilleGoddard/" target="_blank" rel="noopener">r/NevilleGoddard</a>: the main Neville subreddit. Read the rules before your first answer.</li>
+          <li><a href="https://www.reddit.com/r/NevilleGoddard2/" target="_blank" rel="noopener">r/NevilleGoddard2</a>: a second Neville community. Read the rules before your first answer.</li>
+          <li><a href="https://www.reddit.com/r/manifestation_support/" target="_blank" rel="noopener">r/manifestation_support</a>: a few of our threads show up here too.</li>
+        </ul>
+      </details>
+      <div id="rdList"><div class="rd-empty">Loading…</div></div>
+    </div>
+  </div>
+
   <!-- ═══ HOW TO USE VIEW ═══ -->
   <div class="view" id="view-howto">
     <div class="topbar">
@@ -793,16 +888,18 @@ document.querySelectorAll('[data-mlen]').forEach(c => {
 // ─── NAV ─────────────────────────────────────────────────────────────────────
 function showView(name, el) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.classList.remove('medium-nav'); n.classList.remove('admin-nav'); });
+  document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.classList.remove('medium-nav'); n.classList.remove('admin-nav'); n.classList.remove('reddit-nav'); });
   document.getElementById('view-' + name).classList.add('active');
   if (el) {
     el.classList.add('active');
     if (name === 'medium') el.classList.add('medium-nav');
     if (name === 'admin') el.classList.add('admin-nav');
+    if (name === 'reddit') el.classList.add('reddit-nav');
   }
   if (name === 'voices') renderVoiceGrid();
   if (name === 'generator') populateVoiceSelect();
   if (name === 'admin') loadAdminPosts();
+  if (name === 'reddit') loadReddit();
 }
 
 // ─── MEDIUM MODE TOGGLE ──────────────────────────────────────────────────────
@@ -1462,6 +1559,149 @@ function updateStats(gen, ready) {
   document.getElementById('stat-ready').textContent = ready;
 }
 
+// ─── REDDIT ANSWERS ──────────────────────────────────────────────────────────
+let rdData = null;
+let rdAccount = null;   // 'michael' | 'team'
+let rdShow = 'todo';    // 'todo' | 'done' | 'all'
+
+function rdEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function rdSearchUrl(d) {
+  return 'https://www.reddit.com/r/' + encodeURIComponent(d.subreddit) + '/search/?q=' + encodeURIComponent(d.searchQuery || d.title) + '&restrict_sr=1&sort=relevance';
+}
+function rdFmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso.length === 10 ? iso + 'T12:00:00Z' : iso);
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+async function loadReddit() {
+  const list = document.getElementById('rdList');
+  try {
+    const res = await fetch('/api/reddit');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not load drafts.');
+    rdData = data;
+    if (!rdAccount) rdAccount = data.isAdmin ? 'michael' : 'team';
+    renderReddit();
+  } catch (e) {
+    list.innerHTML = '<div class="rd-empty">' + rdEsc(e.message) + '</div>';
+  }
+}
+
+function setRdAccount(a) { rdAccount = a; renderReddit(); }
+function setRdShow(s) { rdShow = s; renderReddit(); }
+
+function rdStageHtml() {
+  const st = rdData.stage, s = rdData.settings;
+  if (rdAccount !== 'team') {
+    return '<div class="rd-stage"><h3>u/Mystic_Michael</h3><p>Warmed-up account. Links are fine now and then, when an article goes deeper on that exact question.</p></div>';
+  }
+  const guide = {
+    0: 'The warm-up start date hasn\'t been set yet, so team answers are hidden. Michael sets it below once the team account is ready.',
+    1: 'Join the subreddits below, read, and upvote. Leave a few short, genuine comments a day in general or hobby subreddits to build karma. Nothing about TrueCosmic yet. Answers unlock in week 3.',
+    2: 'Post one or two answers a day in the Neville and LoA subreddits. No links.',
+    3: 'Post the daily answers. Add a link only now and then, and only when an article goes deeper on that exact question.'
+  }[st.stage];
+  const name = s.teamAccountName ? 'u/' + rdEsc(s.teamAccountName.replace(/^u\//, '')) : 'Team account';
+  let quota = '';
+  if (st.maxPerDay) quota = '<p style="margin-top:6px;">Posted today: <strong>' + rdData.teamPostedToday + ' of ' + st.maxPerDay + '</strong>' + (rdData.teamPostedToday >= st.maxPerDay ? '. That\'s today\'s limit, come back tomorrow.' : '') + '</p>';
+  let admin = '';
+  if (rdData.isAdmin) {
+    admin = '<div class="rd-admin"><label>Warm-up started <input type="date" id="rdWarmup" value="' + rdEsc((s.warmupStart || '').slice(0, 10)) + '"></label>' +
+      '<label>Account name <input type="text" id="rdTeamName" placeholder="username" value="' + rdEsc(s.teamAccountName || '') + '" style="width:150px;"></label>' +
+      '<button class="btn btn-ghost" onclick="saveRdSettings()">Save</button></div>';
+  }
+  return '<div class="rd-stage"><h3>' + name + ': ' + rdEsc(st.label) + '</h3><p>' + guide + '</p>' + quota + admin + '</div>';
+}
+
+function renderReddit() {
+  if (!rdData) return;
+  document.getElementById('rdAccMichael').classList.toggle('on', rdAccount === 'michael');
+  document.getElementById('rdAccTeam').classList.toggle('on', rdAccount === 'team');
+  ['Todo', 'Done', 'All'].forEach(k => document.getElementById('rdShow' + k).classList.toggle('on', rdShow === k.toLowerCase()));
+  document.getElementById('rdStage').innerHTML = rdStageHtml();
+  document.getElementById('rdJoin').open = rdAccount === 'team' && rdData.stage.stage <= 1;
+
+  const mine = rdData.drafts.filter(d => d.account === rdAccount);
+  const open = mine.filter(d => !d.takenBy);
+  const done = open.filter(d => d.postedBy).length;
+  document.getElementById('rdCount').textContent = done + ' of ' + open.length + ' posted';
+  document.getElementById('rdFill').style.width = (open.length ? done / open.length * 100 : 0) + '%';
+
+  const locked = rdAccount === 'team' && rdData.stage.stage <= 1;
+  const atLimit = rdAccount === 'team' && rdData.stage.maxPerDay && rdData.teamPostedToday >= rdData.stage.maxPerDay;
+  let shown = mine.filter(d => rdShow === 'all' ? true : rdShow === 'done' ? (d.postedBy || d.takenBy) : (!d.postedBy && !d.takenBy));
+
+  const list = document.getElementById('rdList');
+  if (!shown.length) {
+    list.innerHTML = '<div class="rd-empty">' + (rdShow === 'todo' ? 'Nothing left to post. New drafts arrive each weekday morning.' : 'Nothing here yet.') + '</div>';
+    return;
+  }
+  list.innerHTML = shown.map((d, i) => {
+    const tags = [];
+    if (d.link) tags.push('<span class="rd-tag">Has link</span>');
+    if (d.flag) tags.push('<span class="rd-tag warn">Check first</span>');
+    if (d.postedBy) tags.push('<span class="rd-tag ok">Posted by ' + rdEsc(d.postedBy) + ' · ' + rdEsc(rdFmtDate(d.postedAt)) + '</span>');
+    if (d.takenBy) tags.push('<span class="rd-tag warn">Already answered from ' + (d.takenBy === 'michael' ? "Michael's account" : 'the team account') + '</span>');
+    const isDone = !!(d.postedBy || d.takenBy);
+    const disableTick = !!d.takenBy || (!d.postedBy && (locked || atLimit));
+    const body = locked
+      ? '<p class="rd-locked">Answers unlock in week 3 of the warm-up.</p>'
+      : '<details><summary>Show answer</summary><div class="rd-ans" id="rdAns-' + rdEsc(d.id) + '">' + rdEsc(d.answer) + '</div></details>';
+    return '<article class="rd-card' + (isDone ? ' done' : '') + '">' +
+      '<div class="rd-top"><span class="rd-num">' + (i + 1) + '</span><div>' +
+      '<div class="rd-meta">r/' + rdEsc(d.subreddit) + ' · drafted ' + rdEsc(rdFmtDate(d.draftDate)) + (d.age ? ' · ' + rdEsc(d.age) : '') + '</div>' +
+      '<div class="rd-title">' + rdEsc(d.title) + '</div><div class="rd-tags">' + tags.join('') + '</div></div></div>' +
+      '<div class="rd-actions">' +
+      '<a class="btn btn-reddit" href="' + rdEsc(d.threadUrl) + '" target="_blank" rel="noopener">Open post</a>' +
+      '<a class="btn btn-ghost" href="' + rdEsc(rdSearchUrl(d)) + '" target="_blank" rel="noopener">Find on Reddit</a>' +
+      (locked ? '' : '<button class="btn btn-ghost" data-rdcopy="' + rdEsc(d.id) + '">Copy answer</button>') +
+      '<label class="rd-done"><input type="checkbox" data-rdtick="' + rdEsc(d.id) + '"' + (d.postedBy ? ' checked' : '') + (disableTick ? ' disabled' : '') + '> Posted</label>' +
+      '</div>' +
+      (d.flag ? '<div class="rd-flag"><strong>Before posting:</strong> ' + rdEsc(d.flag) + '</div>' : '') +
+      body + '</article>';
+  }).join('');
+}
+
+async function saveRdSettings() {
+  const warmupStart = document.getElementById('rdWarmup').value;
+  const teamAccountName = document.getElementById('rdTeamName').value.trim();
+  const res = await fetch('/api/reddit/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ warmupStart: warmupStart ? warmupStart + 'T00:00:00Z' : '', teamAccountName }) });
+  if (!res.ok) { const e = await res.json().catch(() => ({})); return rdToast(e.error || 'Could not save.'); }
+  loadReddit();
+}
+
+document.addEventListener('change', async e => {
+  const id = e.target && e.target.dataset && e.target.dataset.rdtick;
+  if (!id) return;
+  const posted = e.target.checked;
+  e.target.disabled = true;
+  const res = await fetch('/api/reddit/' + encodeURIComponent(id) + '/posted', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posted }) });
+  if (!res.ok) { const err = await res.json().catch(() => ({})); rdToast(err.error || 'Could not save that tick.'); }
+  loadReddit();
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-rdcopy]');
+  if (!b) return;
+  const el = document.getElementById('rdAns-' + b.dataset.rdcopy);
+  if (!el) return;
+  try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copied'; }
+  catch (err) { el.closest('details').open = true; b.textContent = 'Select the text below'; }
+  setTimeout(() => { b.textContent = 'Copy answer'; }, 2000);
+});
+
+function rdToast(msg) {
+  if (typeof showToast === 'function') return showToast(msg);
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2a2520;color:#f0e8d8;border:1px solid rgba(255,220,160,.16);padding:10px 16px;border-radius:8px;font-size:13px;z-index:9999;';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
 // ─── ADMIN DASHBOARD ──────────────────────────────────────────────────────────
 async function loadAdminPosts() {
   if (!isAdmin) return;
@@ -1660,7 +1900,7 @@ renderVoiceGrid();
   function patchFetch(token) {
     const origFetch = window.fetch;
     window.fetch = function(url, opts = {}) {
-      if (typeof url === 'string' && (url.includes('/api/messages') || url.includes('/api/fetch-url') || url.includes('/api/log-post') || url.includes('/api/admin'))) {
+      if (typeof url === 'string' && (url.includes('/api/messages') || url.includes('/api/fetch-url') || url.includes('/api/log-post') || url.includes('/api/admin') || url.includes('/api/reddit'))) {
         opts = Object.assign({}, opts);
         opts.headers = Object.assign({}, opts.headers || {});
         opts.headers['x-session-token'] = token;
