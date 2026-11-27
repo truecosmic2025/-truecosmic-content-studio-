@@ -540,8 +540,12 @@ function redditLoad() {
   try {
     const seed = JSON.parse(fs.readFileSync(REDDIT_SEED, 'utf8'));
     if ((reddit.seededVersion || 0) < seed.version) {
-      const have = new Set(reddit.drafts.map(d => d.id));
-      seed.drafts.forEach(d => { if (!have.has(d.id)) reddit.drafts.push({ createdAt: new Date().toISOString(), ...d }); });
+      const byId = new Map(reddit.drafts.map(d => [d.id, d]));
+      seed.drafts.forEach(d => {
+        const existing = byId.get(d.id);
+        if (!existing) reddit.drafts.push({ createdAt: new Date().toISOString(), ...d });
+        else if (!existing.postedBy) Object.assign(existing, { answer: d.answer, link: d.link, flag: d.flag });
+      });
       reddit.seededVersion = seed.version;
       redditSave();
     }
@@ -560,10 +564,10 @@ function redditThreadKey(subreddit, title) {
 // Warm-up stage for the team account, from the start date the admin sets
 function redditStage(now = Date.now()) {
   const start = reddit.settings.warmupStart ? Date.parse(reddit.settings.warmupStart) : NaN;
-  if (isNaN(start)) return { stage: 0, label: 'Warm-up not started', week: 0, maxPerDay: 0, linksAllowed: false };
+  // Team answers are allowed from day one, without links. Links only from week 5.
+  if (isNaN(start)) return { stage: 1, label: 'Answers without links', week: 0, maxPerDay: 3, linksAllowed: false };
   const week = Math.floor(Math.max(0, now - start) / (7 * REDDIT_DAY_MS)) + 1;
-  if (week <= 2) return { stage: 1, label: `Warm-up week ${week} of 2: build karma, no TrueCosmic answers`, week, maxPerDay: 0, linksAllowed: false };
-  if (week <= 4) return { stage: 2, label: `Week ${week}: 1 to 2 answers a day, no links`, week, maxPerDay: 2, linksAllowed: false };
+  if (week <= 4) return { stage: 1, label: `Week ${week}: up to 3 answers a day, no links`, week, maxPerDay: 3, linksAllowed: false };
   return { stage: 3, label: `Week ${week}: full daily answers, links only now and then`, week, maxPerDay: 5, linksAllowed: true };
 }
 

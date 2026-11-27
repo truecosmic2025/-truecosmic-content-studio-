@@ -1599,9 +1599,7 @@ function rdStageHtml() {
     return '<div class="rd-stage"><h3>u/Mystic_Michael</h3><p>Warmed-up account. Links are fine now and then, when an article goes deeper on that exact question.</p></div>';
   }
   const guide = {
-    0: 'The warm-up start date hasn\'t been set yet, so team answers are hidden. Michael sets it below once the team account is ready.',
-    1: 'Join the subreddits below, read, and upvote. Leave a few short, genuine comments a day in general or hobby subreddits to build karma. Nothing about TrueCosmic yet. Answers unlock in week 3.',
-    2: 'Post one or two answers a day in the Neville and LoA subreddits. No links.',
+    1: 'Post the day\'s answers in the Neville and LoA subreddits, up to 3 a day. No links: if a draft has one, take it out before posting. Links come in from week 5. Also leave a few ordinary comments in the broader subreddits each week.',
     3: 'Post the daily answers. Add a link only now and then, and only when an article goes deeper on that exact question.'
   }[st.stage];
   const name = s.teamAccountName ? 'u/' + rdEsc(s.teamAccountName.replace(/^u\//, '')) : 'Team account';
@@ -1609,7 +1607,7 @@ function rdStageHtml() {
   if (st.maxPerDay) quota = '<p style="margin-top:6px;">Posted today: <strong>' + rdData.teamPostedToday + ' of ' + st.maxPerDay + '</strong>' + (rdData.teamPostedToday >= st.maxPerDay ? '. That\'s today\'s limit, come back tomorrow.' : '') + '</p>';
   let admin = '';
   if (rdData.isAdmin) {
-    admin = '<div class="rd-admin"><label>Warm-up started <input type="date" id="rdWarmup" value="' + rdEsc((s.warmupStart || '').slice(0, 10)) + '"></label>' +
+    admin = '<div class="rd-admin"><label>Team account started <input type="date" id="rdWarmup" value="' + rdEsc((s.warmupStart || '').slice(0, 10)) + '"></label>' +
       '<label>Account name <input type="text" id="rdTeamName" placeholder="username" value="' + rdEsc(s.teamAccountName || '') + '" style="width:150px;"></label>' +
       '<button class="btn btn-ghost" onclick="saveRdSettings()">Save</button></div>';
   }
@@ -1622,7 +1620,7 @@ function renderReddit() {
   document.getElementById('rdAccTeam').classList.toggle('on', rdAccount === 'team');
   ['Todo', 'Done', 'All'].forEach(k => document.getElementById('rdShow' + k).classList.toggle('on', rdShow === k.toLowerCase()));
   document.getElementById('rdStage').innerHTML = rdStageHtml();
-  document.getElementById('rdJoin').open = rdAccount === 'team' && rdData.stage.stage <= 1;
+  document.getElementById('rdJoin').open = rdAccount === 'team' && rdData.stage.week <= 1;
 
   const mine = rdData.drafts.filter(d => d.account === rdAccount);
   const open = mine.filter(d => !d.takenBy);
@@ -1630,7 +1628,8 @@ function renderReddit() {
   document.getElementById('rdCount').textContent = done + ' of ' + open.length + ' posted';
   document.getElementById('rdFill').style.width = (open.length ? done / open.length * 100 : 0) + '%';
 
-  const locked = rdAccount === 'team' && rdData.stage.stage <= 1;
+  const locked = false;
+  const noLinks = rdAccount === 'team' && !rdData.stage.linksAllowed;
   const atLimit = rdAccount === 'team' && rdData.stage.maxPerDay && rdData.teamPostedToday >= rdData.stage.maxPerDay;
   let shown = mine.filter(d => rdShow === 'all' ? true : rdShow === 'done' ? (d.postedBy || d.takenBy) : (!d.postedBy && !d.takenBy));
 
@@ -1641,7 +1640,7 @@ function renderReddit() {
   }
   list.innerHTML = shown.map((d, i) => {
     const tags = [];
-    if (d.link) tags.push('<span class="rd-tag">Has link</span>');
+    if (d.link) tags.push(noLinks ? '<span class="rd-tag warn">Remove the link before posting</span>' : '<span class="rd-tag">Has link</span>');
     if (d.flag) tags.push('<span class="rd-tag warn">Check first</span>');
     if (d.postedBy) tags.push('<span class="rd-tag ok">Posted by ' + rdEsc(d.postedBy) + ' · ' + rdEsc(rdFmtDate(d.postedAt)) + '</span>');
     if (d.takenBy) tags.push('<span class="rd-tag warn">Already answered from ' + (d.takenBy === 'michael' ? "Michael's account" : 'the team account') + '</span>');
