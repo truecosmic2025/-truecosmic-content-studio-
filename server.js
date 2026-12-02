@@ -5,6 +5,9 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+// Single source of truth for the Claude model. Override with the ANTHROPIC_MODEL env var on Railway
+// when a model is retired, no code change needed.
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || 'michael').toLowerCase();
 
 // Use ANTHROPIC_API_KEY as signing secret so no extra env var needed
@@ -212,7 +215,7 @@ app.post('/api/messages', requireAuth, async (req, res) => {
         'x-api-key': ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify(req.body),
+      body: JSON.stringify({ ...req.body, model: ANTHROPIC_MODEL }),
     });
     const data = await response.json();
     res.status(response.status).json(data);
@@ -387,7 +390,7 @@ ${articleText.slice(0, 5000)}`;
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: ANTHROPIC_MODEL,
       max_tokens: 2000,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }]

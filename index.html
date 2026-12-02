@@ -1079,7 +1079,7 @@ ${articleText.slice(0, 5000)}`;
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: 'claude-sonnet-5-5',
       max_tokens: 2000,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }]
@@ -1452,7 +1452,7 @@ async function fetchAndGenerate(url, voice) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: 'claude-sonnet-5-5',
       max_tokens: 1000,
       system,
       messages: [{ role: 'user', content: `${lengthNote}\n\nWrite the Facebook post based on this article content:\n\n${articleText.slice(0, 4000)}` }]
