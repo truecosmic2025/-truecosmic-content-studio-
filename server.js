@@ -8,7 +8,8 @@ const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 // Single source of truth for the Claude model. Override with the ANTHROPIC_MODEL env var on Railway
 // when a model is retired, no code change needed.
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
-const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || 'michael').toLowerCase();
+const MIN_MAX_TOKENS = 8000;
+const ADMIN_USERNAME =(process.env.ADMIN_USERNAME || 'michael').toLowerCase();
 
 // Use ANTHROPIC_API_KEY as signing secret so no extra env var needed
 function getSecret() {
@@ -215,9 +216,20 @@ app.post('/api/messages', requireAuth, async (req, res) => {
         'x-api-key': ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify({ ...req.body, model: ANTHROPIC_MODEL }),
+      // Floor max_tokens so output is never cut off mid-post. Spanish uses far more
+      // tokens than English, and the newer model writes longer, so the old 1000/2000
+      // limits sent from the browser were truncating Spanish posts and articles.
+      // You only pay for tokens actually generated, so a high ceiling costs nothing extra.
+      body: JSON.stringify({
+        ...req.body,
+        model: ANTHROPIC_MODEL,
+        max_tokens: Math.max(Number(req.body && req.body.max_tokens) || 0, MIN_MAX_TOKENS),
+      }),
     });
     const data = await response.json();
+    if (data && data.stop_reason === 'max_tokens') {
+      console.warn('Anthropic proxy: response hit max_tokens and was truncated');
+    }
     res.status(response.status).json(data);
   } catch (err) {
     console.error('Anthropic proxy error:', err);
@@ -391,7 +403,7 @@ ${articleText.slice(0, 5000)}`;
     },
     body: JSON.stringify({
       model: ANTHROPIC_MODEL,
-      max_tokens: 4000,
+      max_tokens: MIN_MAX_TOKENS,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }]
     })

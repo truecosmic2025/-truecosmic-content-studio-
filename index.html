@@ -1080,7 +1080,7 @@ ${articleText.slice(0, 5000)}`;
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-sonnet-5-5',
-      max_tokens: 2000,
+      max_tokens: 8000,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }]
     })
@@ -1091,6 +1091,7 @@ ${articleText.slice(0, 5000)}`;
     throw new Error(data.error?.message || data.error || 'API error');
   }
 
+  if (data.stop_reason === 'max_tokens') throw new Error('Article was cut off before it finished. Please try again.');
   const raw = data.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
 
   let parsed;
@@ -1453,13 +1454,14 @@ async function fetchAndGenerate(url, voice) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-sonnet-5-5',
-      max_tokens: 1000,
+      max_tokens: 8000,
       system,
       messages: [{ role: 'user', content: `${lengthNote}\n\nWrite the Facebook post based on this article content:\n\n${articleText.slice(0, 4000)}` }]
     })
   });
   const data = await res.json();
   if (!data.content || !Array.isArray(data.content)) throw new Error(data.error?.message || data.error || 'API error');
+  if (data.stop_reason === 'max_tokens') throw new Error('Post was cut off before it finished. Please try again.');
   const post = data.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
   if (!post || post.length < 20) throw new Error('Post generation failed');
   return { post, imageUrl };
